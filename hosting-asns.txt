@@ -304,3 +304,321 @@
 394256  # Cloudsingularity - Tech Futures Interactive Inc., Ca
 395111  # Kvcnet-2009 - Kvchosting.Com Llc, Us
 398779  # Acehost
+# 2026-12-03：ipverse/as-metadata（CC0）判 hosting 且在 bad-asn-list，人工看名后保留；RIPE Atlas 家宽探针误伤 3/215（tzulo、NovoServe，实为机房）
+3223  # Voxility LLP
+3722  # NetActuate Inc
+3842  # InMotion Hosting Inc.
+4250  # Alentus Corporation
+4694  # IDC Frontier Inc.
+4851  # HOST NETWORKS
+5577  # root SA
+6188  # Liquid Web L.L.C
+6724  # Strato GmbH
+7489  # HostUS
+7506  # GMO Internet Inc.
+7595  # Readyspace Network Pte Ltd
+7979  # Servers.com Inc.
+8455  # atom86 BV
+8556  # Levantis AG
+9290  # GoHosting
+9412  # 5G NETWORK OPERATIONS PTY LTD
+9667  # 5G NETWORK OPERATIONS PTY LTD
+10297  # eNET Inc.
+10439  # CariNet Inc.
+10532  # Rackspace Hosting
+10929  # eStruxture Data Centers Inc.
+11274  # TierPoint LLC
+11588  # Lambda
+11831  # eSecureData
+11878  # tzulo inc.
+12617  # Sentia Denmark A/S
+12989  # Black HOST Ltd
+13213  # THG HOSTING LIMITED
+13739  # Datacenter IP LLC
+13926  # Strong Technology LLC.
+14127  # Iland Internet Solutions Corporation
+14576  # Hosting Solution Ltd.
+14708  # WebHost Chile S.A.
+14987  # Rethem Hosting LLC
+15003  # Leaseweb USA Inc.
+15083  # Infolink Global Corporation
+15395  # Rackspace Ltd.
+15497  # 1 Cloud Lab s.r.o.
+15510  # Compuweb Communications Services Limited
+15626  # ROUTE 95 LLC
+15734  # EQUINIX (SPAIN) ENTERPRISES SLU
+16125  # UAB Cherry Servers
+16262  # Datacheap LLC
+16397  # EQUINIX BRASIL
+16628  # DedFiberCo
+17019  # JCHost Internet Services LLC
+17216  # DC74 LLC
+18450  # WebNX Inc.
+18779  # EGIHosting
+18978  # Enzu Inc
+19234  # PIVOTREE INC.
+19531  # Nodes Direct
+19844  # SBA Edge LLC
+19969  # CyberCloud Professionals LLC
+20021  # HDC/HW Enterprise LLC
+20264  # Webair Internet Development Company Inc.
+20401  # HDC/HW Enterprise LLC
+20738  # Heart Internet limited
+20773  # Host Europe GmbH
+20836  # CDLAN SpA
+20860  # IOMART CLOUD SERVICES LIMITED
+21321  # BITNIFTY LTD
+21859  # Zenlayer Inc
+22363  # Powerhouse Management Inc.
+22552  # eSited Solutions
+22611  # InMotion Hosting Inc.
+22720  # Rackspace Hosting
+22781  # Strong Technology LLC.
+23033  # Wowrack.com
+23052  # PleskLogin Net
+23342  # Unitedlayer Inc.
+24220  # Hostcentral
+24482  # SG.GS
+24549  # Layerstack Limited
+24768  # ALMOUROLTEC SERVICOS DE INFORMATICA E INTERNET LDA
+24875  # NovoServe B.V.
+24958  # CYBERFORT LIMITED
+24961  # WIIT AG
+24971  # MasterDC s.r.o.
+25260  # QualityHosting GmbH
+25926  # HostUS
+26277  # ServerPoint.com
+27257  # Webair Internet Development Company Inc.
+27589  # MOJOHOST
+27640  # GIGAS HOSTING USA LLC
+28099  # iHosting Servicios Internet Ltda.
+28216  # Host One Servicos de Internet Ltda
+28747  # Easyhost BVBA
+28753  # Leaseweb Deutschland GmbH
+28855  # Octopuce s.a.r.l.
+29066  # velia.net Internetdienste GmbH
+29097  # Hostpoint AG
+29140  # Hostserver GmbH
+29182  # JSC IOT
+29302  # Hosting Services Inc
+29311  # Solvinity B.V.
+29452  # Secura Hosting Ltd
+29550  # Team Blue Carrier Limited
+29691  # Nine Internet Solutions AG
+29854  # WestHost Inc.
+30176  # Priority Colo Inc
+30235  # Twinservers Hosting Solutions Inc.
+30633  # Leaseweb USA Inc.
+30693  # Eonix Corporation
+30849  # Research-and-production company Host Ltd
+30900  # Sternforth Ltd. trading as WebWorld
+31103  # Keyweb AG
+32181  # GigeNET
+32244  # Liquid Web L.L.C
+32338  # Hostiserver Ltd
+32400  # HDC/HW Enterprise LLC
+32475  # Internap Holding LLC
+32489  # Amanah Tech Inc.
+32613  # Leaseweb Canada Inc.
+32740  # Sliqua Enterprise Hosting Inc.
+32780  # Hosting Services Inc.
+32911  # Pulsant LTD
+33083  # AxcelX Technologies LLC
+33182  # HostDime.com Inc.
+33251  # TierPoint LLC
+33260  # Miva Merchant Inc.
+33302  # Data102
+33330  # CloudRadium L.L.C
+33387  # Nocix LLC
+33438  # Datum
+33480  # Web Werks
+33552  # Fluid Hosting LLC
+33569  # ALLHOSTSHOP.COM
+33724  # VOLICO
+34305  # Base IP B.V.
+34432  # dogado GmbH
+34649  # HOST365 LIMITED
+34971  # CDLAN SpA
+34989  # ServeTheWorld AS
+35295  # JSC RU-CENTER
+35366  # ISPpro Internet KG
+35415  # Webzilla B.V.
+35470  # Signet B.V.
+35662  # Iomart Managed Services Limited
+35908  # Krypt Technologies
+35914  # Armor Defense Inc
+35916  # MULTACOM CORPORATION
+36024  # TierPoint LLC
+36114  # VegasNAP LLC
+36351  # IBM Cloud
+36408  # CDNetworks Inc.
+36666  # GloboTech Communications
+36791  # Portland Internet Hosting LLC
+37153  # Xneelo (Pty) Ltd
+38107  # CDNetworks
+39020  # Comvive Servidores S.L.
+39326  # Syntura Group Limited
+39351  # 31173 Services AB
+39392  # SH.cz s.r.o.
+39451  # Iomart Managed Services Limited
+39572  # DataWeb Global Group B.V.
+39704  # CJ2 Hosting B.V.
+40244  # Turnkey Internet Inc.
+40676  # Psychz Networks
+40824  # Webzilla Inc.
+40861  # Paradise Networks LLC
+41653  # Aqua Ray SAS
+42160  # DC STAR nv
+42210  # NetActuate Inc
+42244  # eServer s.r.o.
+42418  # team.blue Denmark A/S
+42473  # Anexia Cloud Solutions GmbH
+42708  # Glesys Sweden AB
+42730  # EVANZO e-commerce GmbH
+43146  # Domain names registrar REG.RU Ltd
+43289  # Trabia SRL
+43317  # SIA VEESP
+43350  # NForce Entertainment B.V.
+43541  # VSHosting s.r.o.
+43620  # Digital Space Group Limited
+44398  # Itm8 A/S
+44901  # Belcloud LTD
+45152  # Zone Networks Pty Ltd
+45179  # SiteTech Solutions Limited
+45187  # Rackspace.com Hong Kong Limited
+45671  # Servers Australia Pty. Ltd
+45815  # ESDS Software Solution Limited
+46177  # White Sky Hosting
+46261  # QuickPacket LLC
+46430  # TELX INC.
+46475  # Limestone Networks Inc.
+46664  # VolumeDrive
+46805  # Angelnet Limited
+46816  # DirectSpace Networks LLC.
+46873  # Host Color
+47172  # Greenhost BV
+47328  # DigitalOne AG
+47385  # JSC RU-CENTER
+47447  # 23M GmbH
+48446  # Hostersi Sp. z o.o.
+48825  # Fast4networks Ltd
+49349  # DOTSI LDA
+49453  # Global Layer B.V.
+49505  # JSC Selectel
+49532  # Eonix Corporation
+49544  # i3D.net B.V
+49693  # Best-Hoster Group Co. Ltd.
+50297  # Infium UAB
+50613  # Advania Island ehf
+50655  # ITS HOSTED
+50926  # AXARNET COMUNICACIONES S.L.
+50968  # Hostmaster Ltd.
+51109  # Sia Nano IT
+51159  # CT1 Technologies Ltd
+51248  # Host-Telecom.com s.r.o.
+51290  # BARTOSZ WASZAK trading as HOSTEAM S.C. TOMASZ GROSZEWSKI BAR
+51294  # HUBARA hosting solutions S.L.
+51395  # Datasource AG
+51430  # AltusHost B.V.
+51447  # RootLayer Web Services LLC
+51698  # ActiveHost RU LLC
+51765  # Oy Crea Nova Hosting Solution Ltd
+52048  # SIA RixHost
+52173  # Sia Nano IT
+52674  # BRASIL TECPAR | AMIGO | AVATO
+53055  # DIMENOC SERVICOS DE INFORMATICA LTDA
+53057  # RedeHost Internet Ltda.
+53101  # SIANET Datacenter e Provedores Ltda-ME
+53221  # ENGETRONICS INTERNET DATACENTER
+53340  # VegasNAP LLC
+53370  # dotCOM host
+53589  # PlanetHoster
+53755  # Input Output Flood LLC
+54489  # CoreSpace Inc.
+54500  # EGIHosting
+54540  # HIVELOCITY Inc.
+54641  # InMotion Hosting Inc.
+54817  # Webby Enterprises LLC
+54825  # Packet Host Inc.
+54839  # Intelliracks Managed Hosting
+55051  # EBOUNDHOST.com
+55286  # B2 Net Solutions Inc.
+55293  # A2 Hosting Inc.
+55536  # Pacswitch Globe Telecom Limited
+55720  # Gigabit Hosting Sdn Bhd
+55933  # Cloudie Limited
+55967  # Beijing Baidu Netcom Science and Technology Co. Ltd.
+56106  # Zone Networks Pty Ltd
+56322  # ServerAstra Kft.
+56630  # Melbikomas UAB
+56732  # AXARNET COMUNICACIONES S.L.
+56799  # Cyberheat.io LLC
+57043  # HOSTKEY B.V.
+57169  # EDIS GmbH
+57286  # GIGAS HOSTING S.A.
+57363  # CDNvideo LLC
+57858  # Angelnet Limited
+58073  # NovoServe B.V.
+58797  # Carpathia Hosting
+58936  # Managed Hosted Applications Limited
+59349  # GMO INTERNET PTE. LTD.
+59432  # GINERNET S.L.
+59504  # LLC Vpsville
+59729  # ROUTE 95 LLC
+59795  # Lucas Rolff trading as PerfGrid
+59854  # Cyber Folks SRL
+60011  # Mythic Beasts Ltd
+60485  # Angelnet Limited
+60567  # SIA RixHost
+60781  # LeaseWeb Netherlands B.V.
+61107  # Servers.com B.V.
+61157  # PlusServer GmbH
+61317  # Hivelocity LLC
+62082  # Hostland LTD
+62217  # Vinters IT Ltd
+62282  # UAB Delska Lithuania
+62310  # axilaris GmbH
+62370  # Snel.com B.V.
+62471  # SupremeBytes LLC
+62563  # GLOBALTELEHOST Corp.
+62567  # DigitalOcean LLC
+62651  # Strong Technology LLC.
+62838  # Reprise Hosting
+62899  # Clarity Web Hosting Inc.
+63008  # SIMPLE CLOUD SOLUTION LLC
+63018  # Dedicated.com
+63119  # Angelnet Limited
+63128  # Strong Technology LLC.
+63199  # CDS Global Cloud Co. Ltd
+64245  # DigitalFyre Internet Solutions LLC.
+64484  # Hexanode SARL
+132071  # Intervolve Pty Ltd
+132425  # Exabytes Network (Singapore) Pte. Ltd.
+132779  # RackBank Datacenters Private Ltd
+132816  # SimplerCloud Pte Ltd
+133296  # Web Werks India Pvt. Ltd.
+133480  # 5G NETWORK OPERATIONS PTY LTD
+134451  # NewMedia Express Pte Ltd
+197155  # Artnet Sp. z o.o.
+197439  # Sylon Hosting GmbH
+197902  # Hostnet B.V.
+198047  # Host Europe GmbH
+198313  # Systemhost Limited
+198414  # Cyber Folks S.A.
+198651  # HOSTLINE UAB
+199213  # Sentia Denmark A/S
+199481  # Node4 Hosting Limited
+200019  # ALEXHOST S.R.L.
+201525  # HZ Hosting Ltd
+201553  # Vola los del Internet S.L.
+201630  # QHOSTER LTD.
+201670  # S.C. INFOTECH-GRUP S.R.L.
+201702  # skHosting.eu s.r.o.
+201983  # Ansluten Hosting i Sverige AB
+202023  # Scaleway SAS
+204196  # Abelohost BV
+262170  # Visualhosting.net
+262287  # Latitude.sh LTDA
+263093  # Hostgator Brasil Ltda
+327813  # Host Africa (Pty) Ltd
+394380  # Leaseweb USA Inc.
