@@ -1,0 +1,14 @@
+{
+ "built": "2026-12-02T20:22:13Z",
+ "v4": 257399,
+ "v6": 69578,
+ "counts": {
+  "arin": 89052,
+  "ripencc": 127940,
+  "apnic": 75872,
+  "lacnic": 34113,
+  "afrinic": "error: URLError"
+ },
+ "format": 2,
+ "note": "date = RIR 最后一次登记变更日，不一定是首次分配；cc = delegated 统计的国家（LIR 所在国）"
+}
