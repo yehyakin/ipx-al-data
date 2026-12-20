@@ -20,6 +20,7 @@ import bisect, csv, datetime as dt, gzip, io, ipaddress, json, os, re, struct, s
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'risk-data'
 UA = 'ipx.al risk builder (+https://ipx.al/risk)'
+DSHIELD_RELAY = 'https://ipx.al/feeds/dshield.json'
 EPOCH = dt.date(2026, 1, 1)
 TODAY = dt.datetime.now(dt.timezone.utc).date()
 HIST_DAYS = 90
@@ -196,11 +197,23 @@ def main():
     events6 = []
     for bit, sid, name, cat, link, url, kind in SOURCES:
         CUR6.clear()
+        via = None
         try:
             rs = parse(kind, get(url))
             err = None
         except Exception as e:
             rs, err = [], str(e)[:120]
+        # DShield：ISC 屏蔽 GitHub Actions / Cloudflare 出口（2026-12，issue #17）。原地址失败或为空时回退读 ipx.al 自有探针（DE）代抓的
+        # 原始 JSON（https://ipx.al/feeds/dshield.json，超过 2 天未更新会 503）；日志标明用了哪个来源
+        if sid == 'dshield':
+            via = 'isc.sans.edu'
+            if not rs and not CUR6:
+                try:
+                    rs2 = parse(kind, get(DSHIELD_RELAY))
+                    if rs2: rs, err, via = rs2, None, 'ipx.al/feeds/dshield.json（DE 探针代抓；原地址：' + (err or 'empty')[:60] + '）'
+                except Exception as e:
+                    err = (err or 'empty') + '；代抓也失败：' + str(e)[:80]
+            print(f'dshield source: {via}', file=sys.stderr)
         # 来源失败时沿用上次条目（state 里保存的区间），避免数据突然消失
         if not rs and not CUR6 and sid in state.get('_last', {}):
             rs = [tuple(x) for x in state['_last'][sid]]
@@ -214,7 +227,7 @@ def main():
             events6.append((s, 0, bit)); events6.append((e + 1, 1, bit))
         state.setdefault('_last', {})[sid] = rs
         state.setdefault('_last6', {})[sid] = r6
-        meta.append({'bit': bit, 'id': sid, 'name': name, 'cat': cat, 'link': link, 'count': len(rs), 'count6': len(r6), 'error': err})
+        meta.append({'bit': bit, 'id': sid, 'name': name, 'cat': cat, 'link': link, 'count': len(rs), 'count6': len(r6), 'error': err, **({'via': via} if via else {})})
         print(f'{sid:14} {len(rs):7} v6 {len(r6):6}', err or '', file=sys.stderr)
     events.sort()
     cnt = [0] * 32
