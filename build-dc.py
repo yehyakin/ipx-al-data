@@ -15,6 +15,8 @@
            区间互不重叠，按 start 排序；更具体的前缀覆盖更宽的前缀，官方段覆盖路由推断
   dc.json  厂商名、来源说明、条数、构建时间
   dc.csv   人可读：start,end,asn,source,provider
+  pfx.bin / pfx6.bin / asn.bin / pfx.json：ipx 前缀表（RIPE RIS riswhois，同一份下载），ipx.al 报告里的宣告前缀、起源 ASN、
+           ASN 名称先查这份，查不到或数据超过 72 小时才回退 RIPEstat，格式见 write_pfx()
 """
 import csv, gzip, io, ipaddress, json, os, re, struct, sys, urllib.request, datetime as dt
 
@@ -150,8 +152,54 @@ def flatten(items):
     return rows
 
 
+PFX_MAGIC = 0xffffffff
+
+
+def write_pfx(pfx, ver, built):
+    """ipx 前缀表：RIS 路由表里至少 MIN_PEERS 个对等体看到的前缀 → 起源 ASN（多起源时取看到的对等体最多的那个）。
+    文件头 16 字节小端：magic ffffffff, 版本 1, 构建时间（unix 秒）, 分组数 G；接着 G 组 (前缀长度 u32, 条数 u32)，按前缀长度从长到短；
+    然后各组条目依次排列，组内按起点升序：
+      pfx.bin  IPv4 每条 8 字节：start u32, asn u32
+      pfx6.bin IPv6 每条 12 字节：start 高 64 位（hi u32, lo u32）, asn u32（只收 /64 及更短的前缀）
+    查询：从最长的前缀长度开始，把地址按该长度截断后在组内二分，第一个命中就是最长匹配。"""
+    groups = {}
+    for (start, plen), (asn, _) in pfx.items():
+        groups.setdefault(plen, []).append((start, asn))
+    order = sorted(groups, reverse=True)
+    buf = bytearray(struct.pack('<IIII', PFX_MAGIC, 1, built, len(order)))
+    for L in order:
+        buf += struct.pack('<II', L, len(groups[L]))
+    for L in order:
+        for start, asn in sorted(groups[L]):
+            buf += struct.pack('<II', start, asn) if ver == 4 else struct.pack('<III', start >> 32, start & 0xffffffff, asn)
+    open(os.path.join(OUT, 'pfx.bin' if ver == 4 else 'pfx6.bin'), 'wb').write(buf)
+    return {'prefixes': len(pfx), 'lengths': len(order)}
+
+
+def write_asn_names(asns, built):
+    """asn.bin：起源 ASN 的名称（RIPE NCC asnames，https://ftp.ripe.net/ripe/asnames/asn.txt，覆盖全部 RIR），去掉末尾的「, 国家代码」，
+    和 RIPEstat prefix-overview 的 holder 写法一致。文件头 16 字节：magic, 版本 1, 构建时间, 条数 N；N 个 asn u32（升序）；
+    N+1 个偏移 u32（相对名称区起点）；名称区 UTF-8。"""
+    raw = get('https://ftp.ripe.net/ripe/asnames/asn.txt', 180).decode('utf-8', 'replace')
+    names = {}
+    for line in raw.splitlines():
+        a, _, rest = line.partition(' ')
+        if a.isdigit() and int(a) in asns:
+            names[int(a)] = re.sub(r', [A-Z]{2}$', '', rest.strip())
+    keys = sorted(names)
+    blob, offs = bytearray(), [0]
+    for a in keys:
+        blob += names[a].encode('utf-8'); offs.append(len(blob))
+    buf = struct.pack('<IIII', PFX_MAGIC, 1, built, len(keys)) + struct.pack('<%dI' % len(keys), *keys) + struct.pack('<%dI' % len(offs), *offs) + bytes(blob)
+    open(os.path.join(OUT, 'asn.bin'), 'wb').write(buf)
+    return len(keys)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
+    built_ts = int(dt.datetime.now(dt.timezone.utc).timestamp())
+    pfx_meta, origin_asns = {'built': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+                             'source': 'RIPE RIS riswhoisdump (https://www.ris.ripe.net/dumps/), RIPE NCC asnames', 'min_peers': MIN_PEERS}, set()
     provs, pidx = [''], {'': 0}
 
     def P(name):
@@ -178,6 +226,7 @@ def main():
     for ver in (4, 6):
         items = []  # (start, end, plen, rank, asn, src, prov)
         raw = gzip.decompress(get(f'https://www.ris.ripe.net/dumps/riswhoisdump.IPv{ver}.gz', 300)).decode('utf-8', 'replace')
+        pfx = {}  # (start, plen) → (asn, peers)：ipx 前缀表
         for line in raw.splitlines():
             if not line or line[0] in '%#':
                 continue
@@ -188,10 +237,17 @@ def main():
             if not r:
                 continue
             a = int(p[0])
+            if ver == 4 or '/' in p[1] and int(p[1].rsplit('/', 1)[1]) <= 64:
+                k, pe = (r[0], r[2]), int(p[2])
+                if k not in pfx or pe > pfx[k][1]:
+                    pfx[k] = (a, pe)
             if a in manual:
                 items.append((*r, 1, a, 2, P(manual[a] or pdb_name.get(a, f'AS{a}'))))
             elif a in content:
                 items.append((*r, 1, a, 3, P(pdb_name.get(a, f'AS{a}'))))
+        pfx_meta['v%d' % ver] = write_pfx(pfx, ver, built_ts)
+        origin_asns.update(a for a, _ in pfx.values())
+        del pfx
         n_route = len(items)
         for cidr, name in clouds:
             r = net(cidr, ver)
@@ -218,6 +274,12 @@ def main():
         if ver == 4:
             meta.update({'ranges': stats['ranges'], 'addresses': stats['addresses']})  # v1 字段保持兼容
         meta['v%d' % ver] = stats
+    try:
+        pfx_meta['asn_names'] = write_asn_names(origin_asns, built_ts)
+    except Exception as e:  # 名称表失败不影响前缀表：Worker 没有名称时 holder 为空，组织名用其他来源
+        print('asn names 获取失败：', e)
+    json.dump(pfx_meta, open(os.path.join(OUT, 'pfx.json'), 'w'), ensure_ascii=False)
+    print('pfx', json.dumps(pfx_meta))
     meta['counts'] = {'manual_asns': len(manual), 'pdb_content_asns': len(content)}
     meta['hosting_asns'] = sorted(manual)  # ipx.al Worker 每小时读这份名单作为 HOSTING_ASNS（唯一来源）
     json.dump(meta, open(os.path.join(OUT, 'dc.json'), 'w'), ensure_ascii=False)

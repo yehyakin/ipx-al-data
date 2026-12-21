@@ -6,6 +6,8 @@
 
 v2（2026-11-06）起每条带 delegated 统计里的国家（拿到这块分配的 LIR 所在国，不一定是网段登记的使用国）。
 国家用两个字母的 ASCII 码拼成 u32：(ord(a) << 8) | ord(b)，没有国家写 0。
+2026-12-22 起 cc 字的 16–23 位放 RIR 编号（来自哪个 RIR 的 delegated 文件）：1 ARIN 2 RIPE NCC 3 APNIC 4 LACNIC 5 AFRINIC，0 未知；
+低 16 位不变，旧版读取方只取低 16 位，兼容。ipx.al 用它选 RDAP 服务器、显示 RIR 名，不再等 RIPEstat rir 接口。
 
 输出 OUT/（小端，16 字节文件头 ffffffff, 2, 每条字节数, 0；v1 没有文件头，第一条的 start 不可能是 ffffffff）：
   rir.bin   IPv4，每条 16 字节：start u32, end u32, date u32（YYYYMMDD）, cc u32
@@ -28,6 +30,7 @@ UA = {'User-Agent': 'ipx.al-data (+https://github.com/yehyakin/ipx-al-data)'}
 def main():
     os.makedirs(OUT, exist_ok=True)
     v4, v6, counts = [], [], {}
+    RIR_ID = {'arin': 1, 'ripencc': 2, 'apnic': 3, 'lacnic': 4, 'afrinic': 5}
     for rir, url in URLS.items():
         try:
             t = urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=180).read().decode('utf-8', 'replace')
@@ -40,6 +43,7 @@ def main():
                 continue
             d = int(p[5]); c = p[1].upper()
             ccv = (ord(c[0]) << 8) | ord(c[1]) if len(c) == 2 and c.isalpha() and c.isascii() and c != 'ZZ' else 0
+            ccv |= RIR_ID[rir] << 16
             try:
                 if p[2] == 'ipv4':
                     s = int(ipaddress.IPv4Address(p[3])); v4.append((s, s + int(p[4]) - 1, d, ccv)); n += 1
@@ -63,7 +67,7 @@ def main():
     M = 0xffffffff
     open(os.path.join(OUT, 'rir.bin'), 'wb').write(struct.pack('<IIII', M, 2, 16, 0) + b''.join(struct.pack('<IIII', s, e, d, c) for s, e, d, c in v4))
     open(os.path.join(OUT, 'rir6.bin'), 'wb').write(struct.pack('<IIII', M, 2, 24, 0) + b''.join(struct.pack('<IIIIII', s >> 32, s & M, e >> 32, e & M, d, c) for s, e, d, c in v6))
-    json.dump({'built': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'v4': len(v4), 'v6': len(v6), 'counts': counts, 'format': 2,
+    json.dump({'built': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'v4': len(v4), 'v6': len(v6), 'counts': counts, 'format': 2, 'rir_ids': {'1': 'ARIN', '2': 'RIPE NCC', '3': 'APNIC', '4': 'LACNIC', '5': 'AFRINIC'},
                'note': 'date = RIR 最后一次登记变更日，不一定是首次分配；cc = delegated 统计的国家（LIR 所在国）'}, open(os.path.join(OUT, 'rir.json'), 'w'), ensure_ascii=False, indent=1)
 
 

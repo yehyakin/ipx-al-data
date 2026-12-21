@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """发布前的数据质量把关（每次 risk.yml 构建后运行，离线，不调用任何外部 API）。
 用法：check-data.py <新数据目录> <上一版目录> <样本 tsv>
-每一层（机房段库 dc、地理层 gf、VPN 出口库 vpn、租赁段 lease）分别检查：
+每一层（机房段库 dc、地理层 gf、VPN 出口库 vpn、租赁段 lease、前缀表 pfx）分别检查：
   1. 条数不能比上一版少 20% 以上（来源抓取失败、半截文件）；
   2. 用 RIPE Atlas 独立标注样本（eval/atlas.tsv：ip、探针主人自报类型、国家）算命中率 / 误报率，低于门槛就判失败。
 失败的层：把上一版文件放回新数据目录（继续用旧数据），原因写入 check.txt，workflow 据此开 issue。
 """
 import sys, os, struct, bisect, json, ipaddress, shutil
 NEW, PREV, SAMPLES = sys.argv[1:4]
-FILES = {'dc': ['dc.bin', 'dc6.bin', 'dc.json', 'dc.csv'], 'gf': ['gf.bin', 'gf6.bin', 'gf.json', 'geofeed-urls.csv'], 'vpn': ['vpn.bin', 'vpn6.bin', 'vpn.json'], 'lease': ['lease.bin', 'lease.json']}
+FILES = {'dc': ['dc.bin', 'dc6.bin', 'dc.json', 'dc.csv'], 'gf': ['gf.bin', 'gf6.bin', 'gf.json', 'geofeed-urls.csv'], 'vpn': ['vpn.bin', 'vpn6.bin', 'vpn.json'], 'lease': ['lease.bin', 'lease.json'], 'pfx': ['pfx.bin', 'pfx6.bin', 'asn.bin', 'pfx.json']}
 SZ = {'dc.bin': 16, 'gf.bin': 12, 'vpn.bin': 12, 'lease.bin': 12}
 
 def rows(d, f):
@@ -83,7 +83,54 @@ def q_lease(T):
     if n > 8: out.append(f'在 {n} 个家宽/移动样本上命中（> 8）')
     return out
 
-check('dc', 'dc.bin', q_dc); check('lease', 'lease.bin', q_lease); check('gf', 'gf.bin', q_gf); check('vpn', 'vpn.bin', q_vpn)
+def pfx_rows(d):
+    # pfx.bin：16 字节头（ffffffff, 1, 构建时间, 分组数 G）+ G 组 (前缀长度, 条数) + 各组 (start, asn)；返回 [(前缀长度, [start], [asn])]
+    p = os.path.join(d, 'pfx.bin')
+    if not os.path.exists(p): return None
+    b = open(p, 'rb').read()
+    if len(b) < 16: return None
+    mg, v, built, g = struct.unpack_from('<IIII', b, 0)
+    if mg != 0xffffffff or v != 1: return None
+    out, o = [], 16 + 8 * g
+    for i in range(g):
+        L, n = struct.unpack_from('<II', b, 16 + 8 * i)
+        a = struct.unpack_from('<%dI' % (2 * n), b, o); o += 8 * n
+        out.append((L, list(a[0::2]), a[1::2]))
+    return out
+
+def pfx_find(T, ip):
+    for L, S, A in T:
+        s = (ip >> (32 - L)) << (32 - L) if L else 0
+        i = bisect.bisect_left(S, s)
+        if i < len(S) and S[i] == s: return A[i]
+    return None
+
+def check_pfx():
+    # 前缀表：条数不能比上一版少 20% 以上；几个长期稳定的锚点起源要对；Atlas 样本（真实在用的地址）要基本都能查到
+    new, old = pfx_rows(NEW), pfx_rows(PREV)
+    n_new, n_old = sum(len(x[1]) for x in new or []), sum(len(x[1]) for x in old or [])
+    why = []
+    if not new: why.append('文件缺失或格式不对')
+    elif old and n_new < 0.8 * n_old: why.append(f'条数从 {n_old} 掉到 {n_new}')
+    elif n_new < 800000: why.append(f'只有 {n_new} 条（2026-12-22 首版约 114 万条）')
+    if new and not why:
+        anchors = {'1.1.1.1': 13335, '8.8.8.8': 15169, '9.9.9.9': 19281}
+        bad = [ip for ip, a in anchors.items() if pfx_find(new, int(ipaddress.IPv4Address(ip))) != a]
+        if bad: why.append('锚点起源不对：' + '、'.join(bad))
+        cov = sum(1 for s in samples if pfx_find(new, s[0]) is not None) / max(1, len(samples))
+        notes.append(f'pfx Atlas 样本覆盖 {cov:.0%}')
+        if samples and cov < 0.9: why.append(f'Atlas 样本覆盖 {cov:.0%} < 90%')
+    if why:
+        if old:
+            for f in FILES['pfx']:
+                src = os.path.join(PREV, f)
+                if os.path.exists(src): shutil.copy(src, os.path.join(NEW, f))
+            msgs.append('pfx：' + '；'.join(why) + '，已保留上一版')
+        else:
+            msgs.append('pfx：' + '；'.join(why) + '（没有上一版可回退）')
+    notes.append(f'pfx {n_new} 条（上一版 {n_old}）')
+
+check('dc', 'dc.bin', q_dc); check('lease', 'lease.bin', q_lease); check('gf', 'gf.bin', q_gf); check('vpn', 'vpn.bin', q_vpn); check_pfx()
 print('\n'.join(notes))
 open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'check.txt'), 'w').write('\n'.join(msgs))
 if msgs: print('BLOCKED:', '\n'.join(msgs))
