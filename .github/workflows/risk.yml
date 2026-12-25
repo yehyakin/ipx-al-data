@@ -46,6 +46,15 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ ! -f risk-data/rir.bin ] || python3 stale.py risk-data/rir.json 20; then
             python3 build-rir.py risk-data
           fi
+      - name: build IPLocate country DB (il.bin，CC BY-SA 4.0 单独文件；约每天一次：距上次超过 20 小时)
+        continue-on-error: true
+        timeout-minutes: 10
+        run: |
+          # 只用国家表；补报告里 IPLocate 一列（线上 API 没给国家时）。下载失败（含 LFS 带宽超额）或条数异常时脚本不写文件，沿用上一版
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ ! -f risk-data/il.bin ] || python3 stale.py risk-data/il.json 20; then
+            python3 build-iplocate.py risk-data || echo "iplocate build failed, keeping previous il.bin"
+          fi
+          rm -f risk-data/*.tmp
       - name: quality gate (离线把关：条数骤降或样本命中率异常的层继续用上一版)
         run: python3 check-data.py risk-data prev eval/atlas.tsv
       - name: publish orphan data branch
@@ -66,6 +75,7 @@ jobs:
           - `hist/<a>.bin`（按第一段八位组分片）/ `hist.bin.gz`：近 90 天移出名单的 IPv4 区间，每条 20 字节 start,end,mask,first,last；first/last 是 ipx 每 6 小时构建观测到的日期（自开始记录起），见 build-risk.py
           - `risk6.bin`：IPv6 风险区间（v2：16 字节头 + 每条 40 字节，完整 128 位 start/end + mask + first；单个主机不再扩成 /64）
           - `rir.bin` / `rir6.bin` / `rir.json`：五大 RIR delegated-extended 的登记日期（最后一次登记变更日）和国家（v2：16 字节文件头，每条带 delegated 国家；国家字的 16–23 位是 RIR 编号），说明见 build-rir.py
+          - `il.bin` / `il6.bin` / `il.json` / `LICENSE-iplocate`：IPLocate 免费国家库（ip-to-country）的格式转换，IP address data powered by IPLocate.io（https://www.iplocate.io），CC BY-SA 4.0；这几个文件按 CC BY-SA 4.0 发布（见 LICENSE-iplocate），其他文件不含 IPLocate 数据，说明见 build-iplocate.py
           来源与许可见 https://ipx.al/risk 。纠错请提 issue。
           MD
           git init -q -b data
