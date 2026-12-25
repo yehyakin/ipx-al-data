@@ -22,7 +22,7 @@
              2 geofeed.ipxo.com、4 来自 ARIN RDAP；低 24 位 = lease.json entries 的下标）。嵌套时更具体的网段覆盖更宽的
   lease.json lessors、entries（"出租方下标|org 句柄|netname|country|status"）、条数、构建时间
 """
-import bisect, concurrent.futures as cf, csv, datetime as dt, gzip, io, ipaddress, json, os, re, struct, sys, urllib.request
+import bisect, concurrent.futures as cf, csv, datetime as dt, gzip, io, ipaddress, json, os, re, struct, sys, time, urllib.request
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'out'
 UA = {'User-Agent': 'ipx.al-data geofeed collector (+https://github.com/yehyakin/ipx-al-data)'}
@@ -126,10 +126,17 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     refs, stats, leases = {}, {}, []
     for u in DBS:
-        try:
-            scan(u, refs, stats, leases)
-        except Exception as e:
-            stats[u.rsplit('/', 1)[-1]] = f'error: {e}'
+        for attempt in range(3):  # ftp.afrinic.net 从 Actions 常报 SSL EOF：每次用新缓冲重试，成功才并入
+            r2, l2 = {}, []
+            try:
+                scan(u, r2, stats, l2)
+            except Exception as e:
+                stats[u.rsplit('/', 1)[-1]] = f'error: {e}'
+                print('retry', u, attempt + 1, e, flush=True); time.sleep(10); continue
+            for k, v in r2.items():
+                refs.setdefault(k, []).extend(v)
+            leases += l2
+            break
         print('scanned', u, stats.get(u.rsplit('/', 1)[-1]), 'urls', len(refs), flush=True)
 
     try:

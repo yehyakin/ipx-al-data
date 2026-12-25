@@ -14,7 +14,7 @@ v2（2026-11-06）起每条带 delegated 统计里的国家（拿到这块分配
   rir6.bin  IPv6，每条 24 字节：start 高 64 位（hi, lo）, end 高 64 位（hi, lo）, date, cc
   rir.json  构建时间、各 RIR 条数、format
 """
-import datetime as dt, ipaddress, json, os, struct, sys, urllib.request
+import datetime as dt, ipaddress, json, os, struct, sys, time, urllib.request
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'out'
 URLS = {
@@ -24,18 +24,63 @@ URLS = {
     'lacnic': 'https://ftp.lacnic.net/pub/stats/lacnic/delegated-lacnic-extended-latest',
     'afrinic': 'https://ftp.afrinic.net/pub/stats/afrinic/delegated-afrinic-extended-latest',
 }
+# 各 RIR 的 FTP 互相镜像 delegated 统计（同一份文件）。ftp.afrinic.net 从 GitHub Actions 常报
+# SSL UNEXPECTED_EOF（2026-12-22 起），按顺序换镜像，每个地址最多试 2 次。
+MIRRORS = {
+    'afrinic': ['https://ftp.ripe.net/pub/stats/afrinic/delegated-afrinic-extended-latest',
+                'https://ftp.lacnic.net/pub/stats/afrinic/delegated-afrinic-extended-latest',
+                'https://ftp.apnic.net/stats/afrinic/delegated-afrinic-extended-latest'],
+}
 UA = {'User-Agent': 'ipx.al-data (+https://github.com/yehyakin/ipx-al-data)'}
+
+
+def get(rir, url):
+    last = None
+    for u in [url] + MIRRORS.get(rir, []):
+        for attempt in range(2):
+            try:
+                t = urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=180).read().decode('utf-8', 'replace')
+                if f'|{rir}|' not in t[:2000]:  # 镜像返回错误页
+                    raise ValueError('not a delegated-' + rir + ' file')
+                return t, u
+            except Exception as e:
+                last = e; print(rir, u, 'try', attempt + 1, e, file=sys.stderr); time.sleep(5)
+    raise last
+
+
+def previous(rid):
+    """上一版 rir.bin / rir6.bin（OUT 里还是上一版）里属于该 RIR 的条目；没有 RIR 编号的 v1 文件返回空。"""
+    o4, o6 = [], []
+    for f, n, v6 in (('rir.bin', 16, False), ('rir6.bin', 24, True)):
+        try:
+            b = open(os.path.join(OUT, f), 'rb').read()
+        except OSError:
+            continue
+        if len(b) < 16 or struct.unpack_from('<I', b, 0)[0] != 0xffffffff or struct.unpack_from('<I', b, 4)[0] < 2:
+            continue
+        for i in range(16, len(b) - (len(b) - 16) % n, n):
+            if v6:
+                sh, sl, eh, el, d, c = struct.unpack_from('<IIIIII', b, i)
+                if (c >> 16) & 0xff == rid: o6.append(((sh << 32) | sl, (eh << 32) | el, d, c))
+            else:
+                s, e, d, c = struct.unpack_from('<IIII', b, i)
+                if (c >> 16) & 0xff == rid: o4.append((s, e, d, c))
+    return o4, o6
 
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    v4, v6, counts = [], [], {}
+    v4, v6, counts, src = [], [], {}, {}
     RIR_ID = {'arin': 1, 'ripencc': 2, 'apnic': 3, 'lacnic': 4, 'afrinic': 5}
     for rir, url in URLS.items():
         try:
-            t = urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=180).read().decode('utf-8', 'replace')
+            t, src[rir] = get(rir, url)
         except Exception as e:
-            counts[rir] = 'error: ' + type(e).__name__; print(rir, e, file=sys.stderr); continue
+            o4, o6 = previous(RIR_ID[rir])  # 下载失败：沿用上一版这一段，不整段丢掉
+            v4 += o4; v6 += o6
+            counts[rir] = f'error: {type(e).__name__}; kept previous {len(o4)}+{len(o6)}'
+            src[rir] = 'previous'
+            print(rir, 'failed, kept previous', len(o4), len(o6), e, file=sys.stderr); continue
         n = 0
         for l in t.splitlines():
             p = l.split('|')
@@ -54,7 +99,7 @@ def main():
                 continue
         counts[rir] = n
         print(rir, n, file=sys.stderr)
-    if sum(c for c in counts.values() if isinstance(c, int)) < 100000:
+    if len(v4) + len(v6) < 100000:
         sys.exit('too few records, keep previous layer')
     def flat(rows):  # 按起点排序，重叠时保留先出现的（各 RIR 互不重叠，防御而已）
         out = []
@@ -67,7 +112,7 @@ def main():
     M = 0xffffffff
     open(os.path.join(OUT, 'rir.bin'), 'wb').write(struct.pack('<IIII', M, 2, 16, 0) + b''.join(struct.pack('<IIII', s, e, d, c) for s, e, d, c in v4))
     open(os.path.join(OUT, 'rir6.bin'), 'wb').write(struct.pack('<IIII', M, 2, 24, 0) + b''.join(struct.pack('<IIIIII', s >> 32, s & M, e >> 32, e & M, d, c) for s, e, d, c in v6))
-    json.dump({'built': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'v4': len(v4), 'v6': len(v6), 'counts': counts, 'format': 2, 'rir_ids': {'1': 'ARIN', '2': 'RIPE NCC', '3': 'APNIC', '4': 'LACNIC', '5': 'AFRINIC'},
+    json.dump({'built': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'v4': len(v4), 'v6': len(v6), 'counts': counts, 'source': src, 'format': 2, 'rir_ids': {'1': 'ARIN', '2': 'RIPE NCC', '3': 'APNIC', '4': 'LACNIC', '5': 'AFRINIC'},
                'note': 'date = RIR 最后一次登记变更日，不一定是首次分配；cc = delegated 统计的国家（LIR 所在国）'}, open(os.path.join(OUT, 'rir.json'), 'w'), ensure_ascii=False, indent=1)
 
 

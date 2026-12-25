@@ -30,18 +30,20 @@ jobs:
         continue-on-error: true
         timeout-minutes: 10
         run: python3 build-x4b.py risk-data || cp prev/x4b* prev/LICENSE-X4B.txt risk-data/ 2>/dev/null || true
-      - name: build geofeed layer (ipx 地理层，每天一次)
+      - name: build geofeed layer (ipx 地理层，约每天一次：距上次超过 20 小时)
         continue-on-error: true
         timeout-minutes: 30
         run: |
-          if [ "$(date -u +%H)" = "00" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ ! -f risk-data/gf.bin ]; then
+          # 上一次构建超过 20 小时（看 gf.json 的 built）或手动触发就重建；原来只在 UTC 00 点重建，
+          # 但定时任务常被 GitHub 推迟到 01 点后，2026-12-22 起一直没重建。
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ ! -f risk-data/gf.bin ] || python3 stale.py risk-data/gf.json 20; then
             python3 build-geofeed.py risk-data
           fi
-      - name: build RIR registration-date layer (ipx 登记日期层，每天一次)
+      - name: build RIR registration-date layer (ipx 登记日期层，约每天一次：距上次超过 20 小时)
         continue-on-error: true
         timeout-minutes: 15
         run: |
-          if [ "$(date -u +%H)" = "00" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ ! -f risk-data/rir.bin ]; then
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ ! -f risk-data/rir.bin ] || python3 stale.py risk-data/rir.json 20; then
             python3 build-rir.py risk-data
           fi
       - name: quality gate (离线把关：条数骤降或样本命中率异常的层继续用上一版)
