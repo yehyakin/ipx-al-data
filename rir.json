@@ -1,0 +1,28 @@
+{
+ "built": "2026-12-26T13:37:00Z",
+ "v4": 263997,
+ "v6": 71445,
+ "counts": {
+  "arin": 89506,
+  "ripencc": 128170,
+  "apnic": 76032,
+  "lacnic": 34470,
+  "afrinic": 7264
+ },
+ "source": {
+  "arin": "https://ftp.arin.net/pub/stats/arin/delegated-arin-extended-latest",
+  "ripencc": "https://ftp.ripe.net/pub/stats/ripencc/delegated-ripencc-extended-latest",
+  "apnic": "https://ftp.apnic.net/stats/apnic/delegated-apnic-extended-latest",
+  "lacnic": "https://ftp.lacnic.net/pub/stats/lacnic/delegated-lacnic-extended-latest",
+  "afrinic": "https://ftp.ripe.net/pub/stats/afrinic/delegated-afrinic-extended-latest"
+ },
+ "format": 2,
+ "rir_ids": {
+  "1": "ARIN",
+  "2": "RIPE NCC",
+  "3": "APNIC",
+  "4": "LACNIC",
+  "5": "AFRINIC"
+ },
+ "note": "date = RIR 最后一次登记变更日，不一定是首次分配；cc = delegated 统计的国家（LIR 所在国）"
+}
