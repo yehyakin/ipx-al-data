@@ -22,6 +22,8 @@ jobs:
           UA = {'user-agent': 'Mozilla/5.0 (site-health) Chrome/130'}
           def get(p, t=40):
               r = urllib.request.urlopen(urllib.request.Request('https://ipx.al' + p, headers=UA), timeout=t)
+              ck = r.headers.get('set-cookie', '')
+              if ck.startswith('ipxt=') and 'cookie' not in UA: UA['cookie'] = ck.split(';')[0]
               return r.status, r.read()
           bad = []
           for p in ['/', '/split', '/dns', '/ai', '/stream', '/risk', '/api', '/about', '/learn', '/AS13335']:
@@ -29,7 +31,7 @@ jobs:
                   s, b = get(p)
                   if s != 200 or len(b) < 5000: bad.append(f'页面 {p} 返回 {s}，{len(b)} 字节')
               except Exception as e: bad.append(f'页面 {p} 打不开：{e}')
-          # 查询源：随机 3 个公网 IP（避开缓存），某源 3 次都缺才报
+          # 查询源：随机 3 个公网 IP（避开缓存），某源 3 次都缺才报。带首页发的 ipxt cookie，按真实网页访客的路径查（2026-12-30：不带 cookie 时 ipapi.is 只走免 key，Cloudflare 出口被拒，误报）
           # 免 key 必定可用的源 + IPinfo（线上已配 IPINFO_KEY，2026-11-06 加回；免 key 从 Cloudflare 出口一律 429）。IPLocate 受额度熔断影响，iplocation.net 已去掉，都不算异常。
           EXPECT = ['MaxMind GeoLite', 'IP.SB', 'ipapi.is', 'IPQuery', 'IP-API', 'IPinfo']
           seen = {}
