@@ -1,0 +1,12 @@
+IPLocate IP to Country database (format-converted copy)
+
+IP address data powered by IPLocate.io - https://www.iplocate.io
+Source: https://github.com/iplocate/ip-address-databases (ip-to-country)
+Licence: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+https://creativecommons.org/licenses/by-sa/4.0/
+
+The files il.bin, il6.bin and il.json in this branch are adapted from the
+IPLocate ip-to-country table by ipx.al: adjacent networks with the same country
+are merged, IPv6 networks longer than /64 are dropped, and the result is stored
+in a binary start/country format. They are released under the same licence
+(CC BY-SA 4.0). No other file in this branch contains IPLocate data.
